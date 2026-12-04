@@ -1,28 +1,43 @@
 import { router } from "expo-router";
-import { Pressable, ScrollView, StyleSheet, Text } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { articles, calculerTTC, getEtatStock } from "../../../data/Article";
+import { usePanier } from "../../../store/panierStore";
 
 export default function ArticlesScreen() {
+  const ajouter = usePanier((state) => state.ajouter);
+  const articlesCatalogue = articles.map((article) => ({
+    ...article,
+    id: article.code,
+    prix: calculerTTC(article),
+  }));
+
   return (
     <ScrollView style={styles.container}>
       <Text style={styles.titre}>Articles</Text>
-      {articles.map((article) => (
-        <Pressable
-          key={article.code}
-          onPress={() =>
-            router.push({
-              pathname: "/details",
-              params: { code: article.code },
-            })
-          }
-          style={styles.carte}
-        >
-          <Text>
-            <Text style={{ fontWeight: "bold" }}>{article.nom}</Text>
-            {"\n"}{article.marque} — {getEtatStock(article)}
-            {"\n"}Prix TTC : {calculerTTC(article)} MAD
-          </Text>
-        </Pressable>
+      {articlesCatalogue.map((item) => (
+        <View key={item.code} style={styles.carte}>
+          <Pressable
+            onPress={() =>
+              router.push({
+                pathname: "/details",
+                params: { code: item.code },
+              })
+            }
+          >
+            <Text>
+              <Text style={{ fontWeight: "bold" }}>{item.nom}</Text>
+              {"\n"}{item.marque} — {getEtatStock(item)}
+              {"\n"}Prix TTC : {item.prix} DH
+            </Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => ajouter(item)}
+            style={styles.boutonAjouter}
+          >
+            <Text style={styles.texteBouton}>Ajouter au panier</Text>
+          </Pressable>
+        </View>
       ))}
     </ScrollView>
   );
@@ -44,5 +59,16 @@ const styles = StyleSheet.create({
     padding: 15,
     marginBottom: 12,
     borderRadius: 10,
+  },
+  boutonAjouter: {
+    backgroundColor: "#1D4ED8",
+    padding: 10,
+    borderRadius: 8,
+    alignItems: "center",
+    marginTop: 8,
+  },
+  texteBouton: {
+    color: "white",
+    fontWeight: "bold",
   },
 });

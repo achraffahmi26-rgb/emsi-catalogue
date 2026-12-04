@@ -18,7 +18,10 @@ function DrawerContent(props: DrawerContentComponentProps) {
 export default function CatalogLayout() {
   const { user, logout } = useAuth();
 
-  return (
+    const check = user?.role === "admin";
+  
+return (
+
     <Drawer
       drawerContent={(props) => <DrawerContent {...props} />}
       screenOptions={{
@@ -48,6 +51,18 @@ export default function CatalogLayout() {
       />
       <Drawer.Screen name="settings" options={{ title: "Paramètres" }} />
       <Drawer.Screen name="about" options={{ title: "À propos" }} />
+
+
+
+      <Drawer.Protected guard={check}>
+                  <Drawer.Screen
+                    name="chiffre-affaires"
+                    options={{
+                      title: "Chiffre d'Affaires",
+                    }}
+                  />  
+            </Drawer.Protected>
+  
       <Drawer.Screen
         name="details"
         options={{

@@ -1,9 +1,10 @@
 import { createContext, useContext, useState, type PropsWithChildren } from "react";
 import { verifierLogin, type AuthUser } from "../data/users";
+import { usePanier } from "../store/panierStore";
 
 type AuthContextValue = {
   user: AuthUser | null;
-  login: (login: string, password: string) => boolean;
+  login: (login: string, password: string) => boolean;          
   logout: () => void;
 };
 
@@ -24,6 +25,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   }
 
   function logout() {
+    usePanier.getState().vider();
     setUser(null);
   }
 
