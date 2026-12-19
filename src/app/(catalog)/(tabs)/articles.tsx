@@ -21,6 +21,13 @@ export default function ArticlesScreen() {
       >
         <Text style={styles.texteBouton}>Scanner un QR code</Text>
       </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        style={styles.boutonScanner}
+        onPress={() => router.push("/accelerometre")}
+      >
+        <Text style={styles.texteBouton}>Détection accéléromètre</Text>
+      </Pressable>
       {articlesCatalogue.map((item) => (
         <View key={item.code} style={styles.carte}>
           <Pressable

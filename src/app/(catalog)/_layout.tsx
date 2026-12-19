@@ -57,6 +57,10 @@ return (
         name="etiquettes"
         options={{ title: "Étiquettes QR", drawerLabel: "Étiquettes QR" }}
       />
+      <Drawer.Screen
+        name="accelerometre"
+        options={{ title: "Accéléromètre", drawerLabel: "Accéléromètre" }}
+      />
       <Drawer.Screen name="settings" options={{ title: "Paramètres" }} />
       <Drawer.Screen name="about" options={{ title: "À propos" }} />
 

@@ -34,7 +34,7 @@ Application **Expo / React Native** de catalogue commercial réalisée dans le c
 - **Profil et paramètres** : informations de l'utilisateur connecté et nombre de commandes passées.
 - **Chiffre d'affaires** : écran réservé au rôle administrateur, accessible depuis le menu latéral.
 - **Navigation** : menu latéral (accueil, commandes, étiquettes QR, paramètres, à propos) et onglets (articles, panier, clients, profil).
-- **Utilitaires du téléphone** : GPS (position et ville de chaque commande dans SQLite), caméra (scan QR `EMSI-PRODUIT:ART001` avec lampe torche, étiquettes générées dans l'app), vibreur à l'ajout et à la validation, accéléromètre (secouer propose de vider le panier, avec confirmation), micro (note vocale pour le livreur), haut-parleur (confirmation lue à voix haute) et empreinte/visage avant l'envoi. Chaque permission refusée laisse l'app fonctionner. Détail et bonus Bluetooth (development build) dans [`docs/utilitaires.md`](docs/utilitaires.md).
+- **Utilitaires du téléphone** : GPS (position et ville de chaque commande dans SQLite), caméra (scan QR `EMSI-PRODUIT:ART001` avec lampe torche, étiquettes générées dans l'app), vibreur à l'ajout et à la validation, accéléromètre (écran de détection en direct X/Y/Z et force, secousse détectée avec vibration ; secouer sur le panier propose de le vider, avec confirmation), micro (note vocale pour le livreur), haut-parleur (confirmation lue à voix haute) et empreinte/visage avant l'envoi. Chaque permission refusée laisse l'app fonctionner. Détail et bonus Bluetooth (development build) dans [`docs/utilitaires.md`](docs/utilitaires.md).
 
 ## Technologies
 
