@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useAuth } from "../context/AuthContext";
+import { vibrerErreur, vibrerSucces } from "../utilitaires/vibreur";
 
 export default function LoginScreen() {
   const { login } = useAuth();
@@ -10,10 +11,12 @@ export default function LoginScreen() {
 
   function seConnecter() {
     if (!login(identifiant, motDePasse)) {
+      vibrerErreur();
       setErreur("Login ou mot de passe incorrect.");
       return;
     }
 
+    vibrerSucces();
     setErreur("");
   }
 

@@ -1,6 +1,6 @@
 # Catalogue EMSI — Application commerciale mobile
 
-Application **Expo / React Native** de catalogue commercial réalisée dans le cadre d'un TP à l'EMSI : connexion avec comptes fictifs et rôles, consultation des articles avec état du stock et prix TTC, détail d'article, panier, validation de commandes persistées localement avec la position GPS, scan de QR codes produits, note vocale, confirmation biométrique, liste des clients et chiffre d'affaires réservé à l'administrateur.
+Application **Expo / React Native** de catalogue commercial réalisée dans le cadre d'un TP à l'EMSI : connexion avec comptes fictifs et rôles, consultation des articles avec état du stock et prix TTC, détail d'article, panier, validation de commandes persistées localement avec la position GPS, scan de QR codes produits, note vocale, verrouillage biométrique à l’entrée (Face ID / empreinte, repli mot de passe) et confirmation biométrique, liste des clients et chiffre d'affaires réservé à l'administrateur.
 
 ## Aperçu
 

@@ -55,7 +55,7 @@
       [
         "expo-local-authentication",
         {
-          "faceIDPermission": "EMSI Catalogue utilise Face ID pour confirmer vos commandes."
+          "faceIDPermission": "EMSI Catalogue utilise Face ID pour déverrouiller l’application et confirmer vos commandes."
         }
       ]
     ],
