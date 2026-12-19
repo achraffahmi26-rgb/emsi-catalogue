@@ -21,6 +21,10 @@ Application **Expo / React Native** de catalogue commercial réalisée dans le c
     <td align="center"><img src="docs/screenshots/07-etiquettes-qr.png" width="320" alt="Étiquettes QR des produits"><br><sub>Étiquettes QR des produits</sub></td>
     <td align="center"><img src="docs/screenshots/08-scanner.png" width="320" alt="Scanner de QR code"><br><sub>Scanner un produit</sub></td>
   </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/09-accelerometre.png" width="320" alt="Détection accéléromètre en direct"><br><sub>Accéléromètre : valeurs X/Y/Z et secousse</sub></td>
+    <td align="center"></td>
+  </tr>
 </table>
 
 ## Fonctionnalités
@@ -33,8 +37,23 @@ Application **Expo / React Native** de catalogue commercial réalisée dans le c
 - **Clients** : liste des clients et fiche détail.
 - **Profil et paramètres** : informations de l'utilisateur connecté et nombre de commandes passées.
 - **Chiffre d'affaires** : écran réservé au rôle administrateur, accessible depuis le menu latéral.
-- **Navigation** : menu latéral (accueil, commandes, étiquettes QR, paramètres, à propos) et onglets (articles, panier, clients, profil).
-- **Utilitaires du téléphone** : GPS (position et ville de chaque commande dans SQLite), caméra (scan QR `EMSI-PRODUIT:ART001` avec lampe torche, étiquettes générées dans l'app), vibreur à l'ajout et à la validation, accéléromètre (écran de détection en direct X/Y/Z et force, secousse détectée avec vibration ; secouer sur le panier propose de le vider, avec confirmation), micro (note vocale pour le livreur), haut-parleur (confirmation lue à voix haute) et empreinte/visage avant l'envoi. Chaque permission refusée laisse l'app fonctionner. Détail et bonus Bluetooth (development build) dans [`docs/utilitaires.md`](docs/utilitaires.md).
+- **Navigation** : menu latéral (accueil, commandes, étiquettes QR, accéléromètre, paramètres, à propos, chiffre d'affaires pour l'administrateur) et onglets (articles, panier, clients, profil).
+- **Verrouillage biométrique** : à l'entrée de l'application, Face ID / empreinte si le téléphone est configuré, avec vibration de succès ou d'erreur et repli vers la connexion par mot de passe. Sur iPhone, Face ID demande un development build (Expo Go propose le code du téléphone) ; l'empreinte Android fonctionne dans Expo Go.
+
+## Utilitaires du téléphone
+
+| Utilitaire | Rôle dans l'application | Bibliothèque |
+|---|---|---|
+| GPS | Position et ville enregistrées avec chaque commande dans SQLite, visibles dans les commandes et le chiffre d'affaires par ville | `expo-location` |
+| Caméra | Scan des QR codes produits `EMSI-PRODUIT:ART001` avec lampe torche, pause anti-doublon, rejet des QR étrangers, arrêt complet en quittant l'écran ; étiquettes QR générées dans l'app | `expo-camera` |
+| Vibreur | Retour haptique à l'ajout au panier, au scan, à la validation, au déverrouillage et en cas d'erreur | `expo-haptics` |
+| Accéléromètre | Écran de détection en direct (X/Y/Z, force, seuil 2,2 g, compteur de secousses) ; secouer sur le panier propose de le vider, avec confirmation ; désabonnement en quittant l'écran | `expo-sensors` |
+| Micro | Note vocale pour le livreur, enregistrement et réécoute depuis le panier | `expo-audio` |
+| Haut-parleur | Confirmation de commande lue à voix haute (numéro et total) | `expo-speech` |
+| Empreinte / visage | Déverrouillage à l'entrée et confirmation avant l'envoi de la commande | `expo-local-authentication` |
+| Bluetooth | Bonus documenté : radar / balise, nécessite un development build, pas Expo Go | voir [`docs/utilitaires.md`](docs/utilitaires.md) |
+
+Chaque permission refusée laisse l'application fonctionner : commande sans position, panier sans scanner, etc. Détail complet dans [`docs/utilitaires.md`](docs/utilitaires.md).
 
 ## Technologies
 
@@ -67,7 +86,7 @@ src/
   database/     persistance SQLite des commandes
   redux/        état global des commandes
   store/        état du panier (Zustand)
-  utilitaires/  GPS, secousse et biométrie
+  utilitaires/  GPS, secousse, biométrie et vibreur
 docs/
   screenshots/  captures d'écran de l'application
 ```
