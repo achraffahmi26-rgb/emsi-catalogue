@@ -21,10 +21,6 @@ Application **Expo / React Native** de catalogue commercial réalisée dans le c
     <td align="center"><img src="docs/screenshots/07-etiquettes-qr.png" width="320" alt="Étiquettes QR des produits"><br><sub>Étiquettes QR des produits</sub></td>
     <td align="center"><img src="docs/screenshots/08-scanner.png" width="320" alt="Scanner de QR code"><br><sub>Scanner un produit</sub></td>
   </tr>
-  <tr>
-    <td align="center"><img src="docs/screenshots/09-accelerometre.png" width="320" alt="Détection accéléromètre en direct"><br><sub>Accéléromètre : valeurs X/Y/Z et secousse</sub></td>
-    <td align="center"></td>
-  </tr>
 </table>
 
 ## Fonctionnalités
