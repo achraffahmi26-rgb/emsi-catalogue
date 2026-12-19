@@ -1,56 +1,66 @@
-# Welcome to your Expo app 👋
+# Catalogue EMSI — Application commerciale mobile
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Application **Expo / React Native** de catalogue commercial réalisée dans le cadre d'un TP à l'EMSI : connexion avec comptes fictifs et rôles, consultation des articles avec état du stock et prix TTC, détail d'article, panier, validation de commandes persistées localement, liste des clients et chiffre d'affaires réservé à l'administrateur.
 
-## Get started
+## Aperçu
 
-1. Install dependencies
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/01-login.png" width="320" alt="Écran de connexion"><br><sub>Connexion</sub></td>
+    <td align="center"><img src="docs/screenshots/02-articles.png" width="320" alt="Liste des articles"><br><sub>Articles, stock et prix TTC</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/03-details.png" width="320" alt="Détail d'un article"><br><sub>Détail d'article et quantité</sub></td>
+    <td align="center"><img src="docs/screenshots/04-clients.png" width="320" alt="Liste des clients"><br><sub>Clients</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/05-panier.png" width="320" alt="Panier"><br><sub>Panier et validation de commande</sub></td>
+    <td align="center"><img src="docs/screenshots/06-chiffre-affaires.png" width="320" alt="Chiffre d'affaires"><br><sub>Chiffre d'affaires (administrateur)</sub></td>
+  </tr>
+</table>
 
-   ```bash
-   npm install
-   ```
+## Fonctionnalités
 
-2. Start the app
+- **Connexion et rôles** : comptes fictifs de TP (administrateur / étudiant), accès conditionné par le rôle, déconnexion.
+- **Articles** : catalogue avec marque, état du stock (disponible, stock faible, rupture) et prix TTC calculé depuis le prix HT et la TVA.
+- **Détail d'article** : code, marque, prix HT, TVA, stock, prix TTC, choix de la quantité et total TTC.
+- **Panier** : ajout depuis le catalogue, badge de quantité, ajustement des quantités, suppression d'article, total et vidage du panier.
+- **Commandes** : validation du panier en commande, historique par utilisateur, suppression d'une commande ou de tout l'historique, persistance locale avec SQLite.
+- **Clients** : liste des clients et fiche détail.
+- **Profil et paramètres** : informations de l'utilisateur connecté et nombre de commandes passées.
+- **Chiffre d'affaires** : écran réservé au rôle administrateur, accessible depuis le menu latéral.
+- **Navigation** : menu latéral (accueil, commandes, paramètres, à propos) et onglets (articles, panier, clients, profil).
 
-   ```bash
-   npx expo start
-   ```
+## Technologies
 
-In the output, you'll find options to open the app in a
+- Expo et React Native, React 19, TypeScript
+- Expo Router (navigation par fichiers, menu latéral et onglets)
+- Zustand pour l'état du panier
+- Redux Toolkit pour les commandes
+- Expo SQLite pour la persistance locale des commandes
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Lancer le projet
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Puis ouvrir l'application avec Expo Go, un émulateur Android, un simulateur iOS ou le navigateur (`npx expo start --web`).
 
-### Other setup steps
+Les comptes de démonstration sont fictifs et définis dans `src/data/users.ts` ; ils sont réservés au TP et ne doivent pas être utilisés en production.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Structure
 
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```text
+src/
+  app/          écrans et navigation (Expo Router)
+  components/   composants d'interface réutilisables
+  context/      contexte d'authentification
+  data/         articles, clients et comptes fictifs
+  database/     persistance SQLite des commandes
+  redux/        état global des commandes
+  store/        état du panier (Zustand)
+docs/
+  screenshots/  captures d'écran de l'application
+```
