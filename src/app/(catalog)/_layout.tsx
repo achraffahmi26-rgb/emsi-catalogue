@@ -49,6 +49,10 @@ return (
           drawerLabel: "Accueil",
         }}
       />
+      <Drawer.Screen
+        name="commandes"
+        options={{ title: "Mes commandes", drawerLabel: "Mes commandes" }}
+      />
       <Drawer.Screen name="settings" options={{ title: "Paramètres" }} />
       <Drawer.Screen name="about" options={{ title: "À propos" }} />
 

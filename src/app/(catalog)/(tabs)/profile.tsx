@@ -1,13 +1,21 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useAuth } from "../../../context/AuthContext";
+import { useAppSelector } from "../../../redux/hooks";
 
 export default function ProfileScreen() {
   const { user, logout } = useAuth();
+  const nbCommandes = useAppSelector(
+    (state) =>
+      state.commandes.liste.filter(
+        (commande) => commande.login === user?.login,
+      ).length,
+  );
 
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Profil</Text>
       <Text style={styles.label}>Connecté en tant que : {user?.login}</Text>
+      <Text style={styles.label}>Commandes passées : {nbCommandes}</Text>
       <Text>Nom : {user?.nom}</Text>
       <Text>Fonction : {user?.fonction}</Text>
       <Pressable
