@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import * as Haptics from "expo-haptics";
+import * as Speech from "expo-speech";
 import {
   FlatList,
   Pressable,
@@ -10,6 +12,10 @@ import { useAuth } from "../../../context/AuthContext";
 import { ajouterCommande } from "../../../redux/commandesSlice";
 import { useAppDispatch, useAppSelector } from "../../../redux/hooks";
 import { usePanier } from "../../../store/panierStore";
+import NoteVocale from "../../../components/NoteVocale";
+import { confirmerIdentite } from "../../../utilitaires/biometrie";
+import { lirePosition } from "../../../utilitaires/position";
+import { useSecousse } from "../../../utilitaires/secousse";
 
 export default function PanierScreen() {
   const dispatch = useAppDispatch();
@@ -24,32 +30,59 @@ export default function PanierScreen() {
   );
   const erreur = useAppSelector((state) => state.commandes.erreurAction);
   const [message, setMessage] = useState("");
+  const [envoi, setEnvoi] = useState(false);
+  const [demandeVider, setDemandeVider] = useState(false);
+  const demanderVider = useCallback(() => setDemandeVider(true), []);
+  // Secouer le téléphone propose de vider le panier (avec confirmation).
+  useSecousse(demanderVider);
   const total = articles.reduce(
     (somme, article) => somme + article.prix * article.quantite,
     0,
   );
 
   async function commander() {
-    if (!user || articles.length === 0 || enregistrementEnCours) {
+    if (!user || articles.length === 0 || enregistrementEnCours || envoi) {
       return;
     }
-
-    const resultat = await dispatch(
-      ajouterCommande({
-        date: new Date().toLocaleString("fr-FR"),
-        login: user.login,
-        articles: articles.map((article) => ({ ...article })),
-        total,
-      }),
-    );
-    if (!ajouterCommande.fulfilled.match(resultat)) {
-      return;
+    setEnvoi(true);
+    try {
+      // Bonus 2 : empreinte / visage avant tout envoi.
+      if (!(await confirmerIdentite())) {
+        setMessage("Commande annulée");
+        return;
+      }
+      // Atelier 1 : position (peut être null si refusée).
+      const position = await lirePosition();
+      const resultat = await dispatch(
+        ajouterCommande({
+          date: new Date().toLocaleString("fr-FR"),
+          login: user.login,
+          articles: articles.map((article) => ({ ...article })),
+          total,
+          latitude: position?.latitude ?? null,
+          longitude: position?.longitude ?? null,
+          ville: position?.ville ?? null,
+        }),
+      );
+      if (!ajouterCommande.fulfilled.match(resultat)) {
+        return; // échec : le panier n'est pas vidé
+      }
+      const commande = resultat.payload;
+      // Atelier 3 : vibration de succès. Atelier 4 : annonce vocale.
+      void Haptics.notificationAsync(
+        Haptics.NotificationFeedbackType.Success,
+      ).catch(() => {});
+      Speech.speak(
+        `Commande numéro ${commande.id} enregistrée. Total : ${commande.total} dirhams.`,
+        { language: "fr-FR" },
+      );
+      setMessage(
+        `Commande n°${commande.id} enregistrée${position?.ville ? ` à ${position.ville}` : ""} : ${total} DH`,
+      );
+      vider();
+    } finally {
+      setEnvoi(false);
     }
-
-    setMessage(
-      `Commande validée pour ${user.nom ?? "l'utilisateur"} : ${total} DH`,
-    );
-    vider();
   }
 
   if (articles.length === 0) {
@@ -64,6 +97,25 @@ export default function PanierScreen() {
 
   return (
     <View style={styles.container}>
+      {demandeVider ? (
+        <View style={styles.bandeau}>
+          <Text style={styles.texteBandeau}>
+            Vous avez secoué le téléphone. Vider le panier ?
+          </Text>
+          <Pressable
+            onPress={() => {
+              vider();
+              setDemandeVider(false);
+            }}
+          >
+            <Text style={styles.oui}>Oui, vider</Text>
+          </Pressable>
+          <Pressable onPress={() => setDemandeVider(false)}>
+            <Text style={styles.non}>Non</Text>
+          </Pressable>
+        </View>
+      ) : null}
+      {message !== "" ? <Text style={styles.succes}>{message}</Text> : null}
       <FlatList
         data={articles}
         keyExtractor={(item) => String(item.id)}
@@ -100,17 +152,21 @@ export default function PanierScreen() {
           </View>
         )}
       />
+      <NoteVocale />
       <Text style={styles.total}>Total : {total} DH</Text>
       {erreur ? <Text style={styles.erreur}>{erreur}</Text> : null}
       <Pressable
         accessibilityRole="button"
-        accessibilityState={{ disabled: enregistrementEnCours }}
-        disabled={enregistrementEnCours}
+        accessibilityState={{ disabled: enregistrementEnCours || envoi }}
+        disabled={enregistrementEnCours || envoi}
         onPress={() => void commander()}
-        style={[styles.bouton, enregistrementEnCours && styles.boutonDesactive]}
+        style={[
+          styles.bouton,
+          (enregistrementEnCours || envoi) && styles.boutonDesactive,
+        ]}
       >
         <Text style={styles.texteBouton}>
-          {enregistrementEnCours ? "Enregistrement…" : "Commander"}
+          {enregistrementEnCours || envoi ? "Enregistrement…" : "Commander"}
         </Text>
       </Pressable>
       <Pressable
@@ -212,4 +268,14 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     fontSize: 16,
   },
+  bandeau: {
+    backgroundColor: "#FEF3C7",
+    padding: 12,
+    borderRadius: 8,
+    marginBottom: 10,
+    gap: 8,
+  },
+  texteBandeau: { color: "#92400E", fontWeight: "bold" },
+  oui: { color: "#DC2626", fontWeight: "bold" },
+  non: { color: "#1D4ED8", fontWeight: "bold" },
 });

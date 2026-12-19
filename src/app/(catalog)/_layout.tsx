@@ -53,6 +53,10 @@ return (
         name="commandes"
         options={{ title: "Mes commandes", drawerLabel: "Mes commandes" }}
       />
+      <Drawer.Screen
+        name="etiquettes"
+        options={{ title: "Étiquettes QR", drawerLabel: "Étiquettes QR" }}
+      />
       <Drawer.Screen name="settings" options={{ title: "Paramètres" }} />
       <Drawer.Screen name="about" options={{ title: "À propos" }} />
 
@@ -71,6 +75,13 @@ return (
         name="details"
         options={{
           title: "Détails article",
+          drawerItemStyle: { display: "none" },
+        }}
+      />
+      <Drawer.Screen
+        name="scanner"
+        options={{
+          title: "Scanner un produit",
           drawerItemStyle: { display: "none" },
         }}
       />

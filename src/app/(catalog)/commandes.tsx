@@ -60,6 +60,12 @@ export default function CommandesScreen() {
               </Text>
             ))}
             <Text style={styles.total}>Total : {item.total} DH</Text>
+            {item.latitude !== null && item.longitude !== null ? (
+              <Text style={styles.date}>
+                Position : {item.ville ?? "ville inconnue"} (
+                {item.latitude.toFixed(4)}, {item.longitude.toFixed(4)})
+              </Text>
+            ) : null}
             <Pressable
               accessibilityRole="button"
               onPress={() =>

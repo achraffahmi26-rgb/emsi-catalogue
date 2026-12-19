@@ -1,8 +1,13 @@
 import { create } from "zustand";
+import * as Haptics from "expo-haptics";
 
 export const usePanier = create((set) => ({
   articles: [],
-  ajouter: (produit) =>
+  ajouter: (produit) => {
+    // Petite vibration à chaque ajout, quel que soit l'écran.
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(
+      () => {},
+    );
     set((state) => {
       const existe = state.articles.find((article) => article.id === produit.id);
       if (existe) {
@@ -26,8 +31,10 @@ export const usePanier = create((set) => ({
           },
         ],
       };
-    }),
-  diminuer: (id) =>
+    });
+  },
+  diminuer: (id) => {
+    void Haptics.selectionAsync().catch(() => {});
     set((state) => ({
       articles: state.articles
         .map((article) =>
@@ -36,7 +43,8 @@ export const usePanier = create((set) => ({
             : article,
         )
         .filter((article) => article.quantite > 0),
-    })),
+    }));
+  },
   retirer: (id) =>
     set((state) => ({
       articles: state.articles.filter((article) => article.id !== id),

@@ -11,6 +11,9 @@ export type Commande = {
   login: string;
   articles: CommandeArticle[];
   total: number;
+  latitude: number | null;
+  longitude: number | null;
+  ville: string | null;
 };
 
 export type NouvelleCommande = Omit<Commande, "id">;

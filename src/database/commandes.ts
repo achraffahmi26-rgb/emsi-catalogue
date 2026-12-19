@@ -11,6 +11,9 @@ type CommandeRow = {
   login: string;
   articles: string;
   total: number;
+  latitude: number | null;
+  longitude: number | null;
+  ville: string | null;
 };
 
 let databasePromise: Promise<SQLiteDatabase> | null = null;
@@ -30,6 +33,24 @@ function getDatabase(): Promise<SQLiteDatabase> {
           CREATE INDEX IF NOT EXISTS idx_commandes_login
           ON commandes(login);
         `);
+        // Atelier GPS : ajouter les colonnes de position si elles
+        // n'existent pas encore (la base existe déjà, on ne perd rien).
+        const colonnes = await database.getAllAsync<{ name: string }>(
+          "PRAGMA table_info(commandes)",
+        );
+        const noms = colonnes.map((c) => c.name);
+        if (!noms.includes("latitude"))
+          await database.execAsync(
+            "ALTER TABLE commandes ADD COLUMN latitude REAL",
+          );
+        if (!noms.includes("longitude"))
+          await database.execAsync(
+            "ALTER TABLE commandes ADD COLUMN longitude REAL",
+          );
+        if (!noms.includes("ville"))
+          await database.execAsync(
+            "ALTER TABLE commandes ADD COLUMN ville TEXT",
+          );
         return database;
       })
       .catch((error: unknown) => {
@@ -67,13 +88,23 @@ function parseCommandeRow(row: CommandeRow): Commande {
     login: row.login,
     articles,
     total: row.total,
+    latitude: nombreOuNull(row.latitude),
+    longitude: nombreOuNull(row.longitude),
+    ville: row.ville ? String(row.ville) : null,
   };
+}
+
+// Une coordonnée doit être un vrai nombre, sinon on enregistre NULL.
+function nombreOuNull(valeur: unknown): number | null {
+  return typeof valeur === "number" && Number.isFinite(valeur)
+    ? valeur
+    : null;
 }
 
 export async function chargerToutesLesCommandes(): Promise<Commande[]> {
   const database = await getDatabase();
   const rows = await database.getAllAsync<CommandeRow>(
-    `SELECT id, date, login, articles, total
+    `SELECT id, date, login, articles, total, latitude, longitude, ville
      FROM commandes
      ORDER BY id DESC`,
   );
@@ -85,12 +116,15 @@ export async function enregistrerCommande(
 ): Promise<Commande> {
   const database = await getDatabase();
   const result = await database.runAsync(
-    `INSERT INTO commandes (date, login, articles, total)
-     VALUES (?, ?, ?, ?)`,
+    `INSERT INTO commandes (date, login, articles, total, latitude, longitude, ville)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
     commande.date,
     commande.login,
     JSON.stringify(commande.articles),
     commande.total,
+    nombreOuNull(commande.latitude),
+    nombreOuNull(commande.longitude),
+    commande.ville ? String(commande.ville) : null,
   );
 
   return { ...commande, id: result.lastInsertRowId };
