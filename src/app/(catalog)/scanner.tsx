@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
+import { useFocusEffect } from "expo-router";
 import * as Haptics from "expo-haptics";
 import { articles, calculerTTC } from "../../data/Article";
 import { usePanier } from "../../store/panierStore";
@@ -11,7 +12,35 @@ export default function ScannerScreen() {
   const [enPause, setEnPause] = useState(false); // évite de scanner 30 fois par seconde
   const [lampe, setLampe] = useState(false);
   const [message, setMessage] = useState("Visez le QR code d'un produit");
+  const [ecranActif, setEcranActif] = useState(false);
+  const ecranActifRef = useRef(false);
+  const minuteurRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const ajouter = usePanier((state) => state.ajouter);
+
+  // Le Drawer garde l'écran monté : la caméra n'existe que lorsque
+  // l'écran Scanner est réellement affiché. Dès qu'on le quitte,
+  // CameraView est démontée, la lampe s'éteint et aucun scan ne passe.
+  useFocusEffect(
+    useCallback(() => {
+      ecranActifRef.current = true;
+      setEcranActif(true);
+      setEnPause(false);
+      return () => {
+        ecranActifRef.current = false;
+        setEcranActif(false);
+        setEnPause(true);
+        setLampe(false);
+        if (minuteurRef.current) clearTimeout(minuteurRef.current);
+      };
+    }, []),
+  );
+
+  useEffect(
+    () => () => {
+      if (minuteurRef.current) clearTimeout(minuteurRef.current);
+    },
+    [],
+  );
 
   if (!permission) return <View style={styles.centre} />;
   if (!permission.granted) {
@@ -28,6 +57,7 @@ export default function ScannerScreen() {
   }
 
   function quandScanne({ data }: { data: string }) {
+    if (!ecranActifRef.current) return;
     setEnPause(true);
     if (!data.startsWith("EMSI-PRODUIT:")) {
       setMessage("Ce QR code n'est pas un produit EMSI");
@@ -63,18 +93,24 @@ export default function ScannerScreen() {
         );
       }
     }
-    setTimeout(() => setEnPause(false), 1500); // prêt pour le prochain scan
+    minuteurRef.current = setTimeout(() => {
+      if (ecranActifRef.current) setEnPause(false);
+    }, 1500); // prêt pour le prochain scan
   }
 
   return (
     <View style={{ flex: 1 }}>
-      <CameraView
-        style={{ flex: 1 }}
-        facing="back"
-        enableTorch={lampe}
-        barcodeScannerSettings={{ barcodeTypes: ["qr"] }}
-        onBarcodeScanned={enPause ? undefined : quandScanne}
-      />
+      {ecranActif ? (
+        <CameraView
+          style={{ flex: 1 }}
+          facing="back"
+          enableTorch={lampe}
+          barcodeScannerSettings={{ barcodeTypes: ["qr"] }}
+          onBarcodeScanned={enPause ? undefined : quandScanne}
+        />
+      ) : (
+        <View style={{ flex: 1, backgroundColor: "#172B4D" }} />
+      )}
       <View style={styles.bas}>
         <Text style={styles.message}>{message}</Text>
         <Pressable style={styles.bouton} onPress={() => setLampe(!lampe)}>
