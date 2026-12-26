@@ -1,14 +1,23 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { useState } from "react";
-import { Button, StyleSheet, Text, View } from "react-native";
-import { articles, calculerTTC } from "@/data/Article";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, Button, StyleSheet, Text, View } from "react-native";
+import { calculerTTC, getArticle, type Article } from "../../services/articlesSupabase";
 
 export default function Details() {
   const { code: routeCode } = useLocalSearchParams<{ code?: string | string[] }>();
   const code = Array.isArray(routeCode) ? routeCode[0] : routeCode;
-  const article = articles.find(a => a.code === code);
+  const [article, setArticle] = useState<Article | undefined>(undefined);
+  const [chargement, setChargement] = useState(true);
   const [quantite, setQuantite] = useState(1);
+  useEffect(() => {
+    if (!code) { setChargement(false); return; }
+    getArticle(code).then(setArticle).catch(() => setArticle(undefined))
+      .finally(() => setChargement(false));
+  }, [code]);
 
+  if (chargement) {
+    return <ActivityIndicator size="large" />;
+  }
   if (!article) {
     return <Text>Article introuvable</Text>;
   }

@@ -13,7 +13,6 @@ import { ajouterCommande } from "../../../redux/commandesSlice";
 import { useAppDispatch, useAppSelector } from "../../../redux/hooks";
 import { usePanier } from "../../../store/panierStore";
 import NoteVocale from "../../../components/NoteVocale";
-import { confirmerIdentite } from "../../../utilitaires/biometrie";
 import { lirePosition } from "../../../utilitaires/position";
 import { useSecousse } from "../../../utilitaires/secousse";
 
@@ -46,11 +45,6 @@ export default function PanierScreen() {
     }
     setEnvoi(true);
     try {
-      // Bonus 2 : empreinte / visage avant tout envoi.
-      if (!(await confirmerIdentite())) {
-        setMessage("Commande annulée");
-        return;
-      }
       // Atelier 1 : position (peut être null si refusée).
       const position = await lirePosition();
       const resultat = await dispatch(

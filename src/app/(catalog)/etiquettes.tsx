@@ -1,10 +1,18 @@
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
 import QRCode from "react-native-qrcode-svg";
-import { articles, calculerTTC } from "../../data/Article";
+import { calculerTTC, getArticles, type Article } from "../../services/articlesSupabase";
 
 // Étiquettes QR imprimables / scannables à l'écran, une par produit.
 // Le QR contient « EMSI-PRODUIT:ART001 » ; le prix est relu dans le catalogue.
 export default function EtiquettesScreen() {
+  const [articles, setArticles] = useState<Article[]>([]);
+  const [chargement, setChargement] = useState(true);
+  useEffect(() => {
+    getArticles().then(setArticles).catch(() => setArticles([]))
+      .finally(() => setChargement(false));
+  }, []);
+  if (chargement) return <ActivityIndicator size="large" />;
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.grille}>
       {articles.map((article) => (

@@ -54,12 +54,7 @@
           "microphonePermission": "EMSI Catalogue utilise le micro pour vos notes vocales de livraison."
         }
       ],
-      [
-        "expo-local-authentication",
-        {
-          "faceIDPermission": "EMSI Catalogue utilise Face ID pour déverrouiller l’application et confirmer vos commandes."
-        }
-      ]
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true,

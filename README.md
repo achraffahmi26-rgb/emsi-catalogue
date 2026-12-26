@@ -1,6 +1,6 @@
 # Catalogue EMSI — Application commerciale mobile
 
-Application **Expo / React Native** de catalogue commercial réalisée dans le cadre d'un TP à l'EMSI : connexion avec comptes fictifs et rôles, consultation des articles avec état du stock et prix TTC, détail d'article, panier, validation de commandes persistées localement avec la position GPS, scan de QR codes produits, note vocale, verrouillage biométrique à l’entrée (Face ID / empreinte, repli mot de passe) et confirmation biométrique, liste des clients et chiffre d'affaires réservé à l'administrateur.
+Application **Expo / React Native** de catalogue commercial réalisée dans le cadre d'un TP à l'EMSI : connexion avec comptes fictifs et rôles, consultation des articles avec état du stock et prix TTC, détail d'article, panier, validation de commandes persistées localement avec la position GPS, scan de QR codes produits, note vocale, verrouillage par code PIN à l’entrée (Windows Hello sur le web), articles lus directement depuis Supabase, liste des clients et chiffre d'affaires réservé à l'administrateur.
 
 ## Aperçu
 
@@ -34,7 +34,7 @@ Application **Expo / React Native** de catalogue commercial réalisée dans le c
 - **Profil et paramètres** : informations de l'utilisateur connecté et nombre de commandes passées.
 - **Chiffre d'affaires** : écran réservé au rôle administrateur, accessible depuis le menu latéral.
 - **Navigation** : menu latéral (accueil, commandes, étiquettes QR, accéléromètre, paramètres, à propos, chiffre d'affaires pour l'administrateur) et onglets (articles, panier, clients, profil).
-- **Verrouillage biométrique** : à l'entrée de l'application, Face ID / empreinte si le téléphone est configuré, avec vibration de succès ou d'erreur et repli vers la connexion par mot de passe. Sur iPhone, Face ID demande un development build (Expo Go propose le code du téléphone) ; l'empreinte Android fonctionne dans Expo Go.
+- **Verrouillage par code** : code PIN à 4 chiffres à l'entrée dans Expo Go ; sur le web, Windows Hello (empreinte, visage ou PIN Windows).
 
 ## Utilitaires du téléphone
 
@@ -46,7 +46,6 @@ Application **Expo / React Native** de catalogue commercial réalisée dans le c
 | Accéléromètre | Écran de détection en direct (X/Y/Z, force, seuil 2,2 g, compteur de secousses) ; secouer sur le panier propose de le vider, avec confirmation ; désabonnement en quittant l'écran | `expo-sensors` |
 | Micro | Note vocale pour le livreur, enregistrement et réécoute depuis le panier | `expo-audio` |
 | Haut-parleur | Confirmation de commande lue à voix haute (numéro et total) | `expo-speech` |
-| Empreinte / visage | Déverrouillage à l'entrée et confirmation avant l'envoi de la commande | `expo-local-authentication` |
 | Bluetooth | Bonus documenté : radar / balise, nécessite un development build, pas Expo Go | voir [`docs/utilitaires.md`](docs/utilitaires.md) |
 
 Chaque permission refusée laisse l'application fonctionner : commande sans position, panier sans scanner, etc. Détail complet dans [`docs/utilitaires.md`](docs/utilitaires.md).
@@ -82,7 +81,14 @@ src/
   database/     persistance SQLite des commandes
   redux/        état global des commandes
   store/        état du panier (Zustand)
-  utilitaires/  GPS, secousse, biométrie et vibreur
+  utilitaires/  GPS, secousse et vibreur
 docs/
   screenshots/  captures d'écran de l'application
 ```
+
+## Supabase
+
+Les articles sont lus directement depuis la table `articles` de Supabase.
+Créez un fichier `.env.local` (voir `.env.example`) avec
+`EXPO_PUBLIC_SUPABASE_URL` et `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+de votre projet, puis relancez Expo.

@@ -1,10 +1,20 @@
 import { router } from "expo-router";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { articles, calculerTTC, getEtatStock } from "../../../data/Article";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { calculerTTC, getArticles, getEtatStock, type Article } from "../../../services/articlesSupabase";
 import { usePanier } from "../../../store/panierStore";
 
 export default function ArticlesScreen() {
   const ajouter = usePanier((state) => state.ajouter);
+  const [articles, setArticles] = useState<Article[]>([]);
+  const [chargement, setChargement] = useState(true);
+  const [erreur, setErreur] = useState<string | null>(null);
+  useEffect(() => {
+    getArticles()
+      .then(setArticles)
+      .catch((e: Error) => setErreur(e.message))
+      .finally(() => setChargement(false));
+  }, []);
   const articlesCatalogue = articles.map((article) => ({
     ...article,
     id: article.code,
@@ -28,6 +38,8 @@ export default function ArticlesScreen() {
       >
         <Text style={styles.texteBouton}>Détection accéléromètre</Text>
       </Pressable>
+      {chargement ? <ActivityIndicator size="large" /> : null}
+      {erreur ? <Text>Impossible de charger les articles : {erreur}</Text> : null}
       {articlesCatalogue.map((item) => (
         <View key={item.code} style={styles.carte}>
           <Pressable

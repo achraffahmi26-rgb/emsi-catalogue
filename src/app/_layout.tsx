@@ -6,7 +6,7 @@ import { AuthProvider, useAuth } from "../context/AuthContext";
 import { chargerCommandes } from "../redux/commandesSlice";
 import { useAppDispatch, useAppSelector } from "../redux/hooks";
 import { store } from "../redux/store";
-import VerrouBiometrique from "../components/VerrouBiometrique";
+import VerrouCode from "../components/VerrouCode";
 
 function RootNavigator() {
   const { user } = useAuth();
@@ -93,9 +93,9 @@ export default function RootLayout() {
   return (
     <Provider store={store}>
       <AuthProvider>
-        <VerrouBiometrique>
+        <VerrouCode>
           <RootNavigator />
-        </VerrouBiometrique>
+        </VerrouCode>
       </AuthProvider>
     </Provider>
   );

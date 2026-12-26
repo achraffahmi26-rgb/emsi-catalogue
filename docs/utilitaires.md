@@ -13,7 +13,6 @@ accordé. Si l'utilisateur refuse, l'app continue de fonctionner
 | Accéléromètre | Écran Accéléromètre : valeurs X/Y/Z et force en direct, secousse détectée (seuil 2,2 g) avec vibration et compteur ; secouer sur l'onglet Panier propose de vider le panier, avec confirmation et désabonnement en quittant l'écran | `expo-sensors` | Oui |
 | Micro | Note vocale de livraison enregistrée et réécoutée avant de commander | `expo-audio` | Oui |
 | Haut-parleur | Confirmation de commande lue à voix haute | `expo-speech` | Oui |
-| Empreinte / visage | Confirmation de la commande avant l'envoi | `expo-local-authentication` | Oui (sauf Face ID sur iPhone) |
 | Bluetooth | Bonus : radar d'appareils / balise de magasin / imprimante de tickets | `react-native-ble-plx` | Non : development build |
 
 ## Adaptation sans back end

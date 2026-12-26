@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { useFocusEffect } from "expo-router";
 import * as Haptics from "expo-haptics";
-import { articles, calculerTTC } from "../../data/Article";
+import { calculerTTC, getArticles, type Article } from "../../services/articlesSupabase";
 import { usePanier } from "../../store/panierStore";
 
 export default function ScannerScreen() {
@@ -16,6 +16,10 @@ export default function ScannerScreen() {
   const ecranActifRef = useRef(false);
   const minuteurRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const ajouter = usePanier((state) => state.ajouter);
+  const [articles, setArticles] = useState<Article[]>([]);
+  useEffect(() => {
+    getArticles().then(setArticles).catch(() => setArticles([]));
+  }, []);
 
   // Le Drawer garde l'écran monté : la caméra n'existe que lorsque
   // l'écran Scanner est réellement affiché. Dès qu'on le quitte,
